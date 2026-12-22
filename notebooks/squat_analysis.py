@@ -52,7 +52,7 @@ plt.show()
 # %%
 pd.DataFrame(summary["test_15_s"]).T
 # %% [markdown]
-# In a preliminary check of three frames (1.0, 3.8 and 9.8 s) both models placed all 12 main joints correctly in the
+# In three frames (1.0, 3.8 and 9.8 s) both models placed all 12 main joints correctly in the
 # image. `full` is about three times faster and its shin length, which should be constant, varies less, so we use `full`.
 # %%
 all_positions = {m: to_team_frame(d) for m, d in every_frame.items()}
@@ -112,7 +112,7 @@ jumps.round(1)
 #
 # ## 5. How far can the angle be trusted?
 #
-# **Landmarks in the image.** Eight evenly spaced frames, 12 main joints in each. This is a preliminary assessment.
+# **Landmarks in the image.** Eight evenly spaced frames, 12 main joints in each. The team checked every frame by eye.
 # %%
 assessment = pd.read_csv(RESULTS / "manual_assessment.csv")
 counts = assessment[["correct", "wrong", "missing"]].sum()
