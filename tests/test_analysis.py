@@ -50,3 +50,21 @@ def test_comparison_uses_the_same_windows_for_both_rates():
     assert table["min_all_frames"].tolist() == pytest.approx([60, 60, 60], abs=0.2)
     assert (table["min_sampled"] >= table["min_all_frames"] - 1e-9).all()
     assert table.index.tolist() == [1, 2, 3]
+
+
+def test_no_repetitions_give_an_empty_table_with_columns():
+    table = compare_repetitions(squat_signal(0.25), squat_signal(0.04), [])
+    assert table.empty and table.min_all_frames.tolist() == []
+
+
+def test_repetition_without_landmarks_has_no_minimum():
+    full = squat_signal(0.04)
+    windows = find_repetitions(full)
+    start, end = windows[1]
+    table = compare_repetitions(full, full.drop(full.loc[start:end].index), windows)
+    assert table.min_all_frames.isna().tolist() == [False, True, False]
+
+
+def test_detection_gap_does_not_merge_repetitions():
+    angle = squat_signal(0.04)
+    assert len(find_repetitions(angle.drop(angle.loc[2.5:4.5].index))) == 3

@@ -36,7 +36,7 @@ def plot_coordinate_system(positions, time, text=None):
     fig, axes = plt.subplots(1, 2, figsize=(9, 5), sharey=True)
     for ax, axis, title in zip(axes, "xy", (text["front"], text["side"])):
         for a, b in SKELETON:
-            pair = points.loc[[f"p1_{a}", f"p1_{b}"]]
+            pair = points.reindex([f"p1_{a}", f"p1_{b}"])  # a missing landmark leaves a gap
             ax.plot(pair[axis], pair.z, color=MUTED, linewidth=2, marker="o", markersize=4)
         ax.axhline(0, color=GRID, linewidth=2)
         for end, name in (((0.45, 0), axis), ((0, 0.45), "z")):

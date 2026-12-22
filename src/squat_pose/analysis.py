@@ -24,23 +24,34 @@ def segment_length(positions, a, b, person=1):
     return np.sqrt((d ** 2).sum(axis=1))
 
 
-def find_repetitions(angle, threshold=120, min_duration=0.5):
-    """(start, end) of every continuous stretch below `threshold` lasting at least `min_duration`."""
-    below = (angle < threshold).to_numpy()
-    edges = np.flatnonzero(np.diff(np.r_[0, below.astype(int), 0]))
-    windows = [(float(angle.index[s]), float(angle.index[e - 1]))
-               for s, e in zip(edges[::2], edges[1::2])]
+def find_repetitions(angle, threshold=120, min_duration=0.5, max_gap=0.5):
+    """(start, end) of every continuous stretch below `threshold` lasting at least `min_duration`.
+
+    A pause in the data longer than `max_gap` seconds ends the stretch.
+    """
+    times = angle.index.to_numpy(dtype=float)
+    parts = np.split(np.arange(len(times)), np.flatnonzero(np.diff(times) > max_gap) + 1)
+    windows = []
+    for part in parts:
+        below = (angle.iloc[part] < threshold).to_numpy()
+        edges = np.flatnonzero(np.diff(np.r_[0, below.astype(int), 0]))
+        windows += [(float(times[part[s]]), float(times[part[e - 1]]))
+                    for s, e in zip(edges[::2], edges[1::2])]
     return [(s, e) for s, e in windows if e - s >= min_duration]
 
 
 def compare_repetitions(sampled, all_frames, repetitions):
-    """Smallest angle in each repetition, from 4 samples per second and from every frame."""
+    """Smallest angle in each repetition, from 4 samples per second and from every frame.
+
+    A repetition without data gets NaN.
+    """
+    columns = ["start", "end", "min_sampled", "min_all_frames", "difference", "time_of_min"]
     rows = []
     for start, end in repetitions:
         s, f = sampled.loc[start:end], all_frames.loc[start:end]
         rows.append({"start": start, "end": end, "min_sampled": s.min(), "min_all_frames": f.min(),
-                     "difference": s.min() - f.min(), "time_of_min": f.idxmin()})
-    return pd.DataFrame(rows, index=pd.RangeIndex(1, len(rows) + 1, name="repetition"))
+                     "difference": s.min() - f.min(), "time_of_min": np.nan if f.empty else f.idxmin()})
+    return pd.DataFrame(rows, columns=columns, index=pd.RangeIndex(1, len(rows) + 1, name="repetition"))
 
 
 def largest_jumps(angle, count=2):
