@@ -52,8 +52,13 @@ plt.show()
 # %%
 pd.DataFrame(summary["test_15_s"]).T
 # %% [markdown]
-# In three frames (1.0, 3.8 and 9.8 s) both models placed all 12 main joints correctly in the image. `full` is about
-# three times faster and its shin length varies less (section 3), so we use `full`.
+# In a preliminary check of three frames (1.0, 3.8 and 9.8 s) both models placed all 12 main joints correctly in the
+# image. `full` is about three times faster and its shin length, which should be constant, varies less, so we use `full`.
+# %%
+all_positions = {m: to_team_frame(d) for m, d in every_frame.items()}
+pd.DataFrame({m: {f"{side} shin, std [m]": segment_length(p, f"{side[0]}_knee", f"{side[0]}_ankle").std()
+                  for side in ("right", "left")} for m, p in all_positions.items()}).round(3)
+# %% [markdown]
 #
 # ## 3. Positions and checks
 # %%
@@ -84,7 +89,6 @@ pd.DataFrame({side: segment_length(positions, f"{side[0]}_knee", f"{side[0]}_ank
 # ## 4. Repetitions
 # %%
 hip_knee_ankle = {s: (f"{s[0]}_hip", f"{s[0]}_knee", f"{s[0]}_ankle") for s in ("right", "left")}
-all_positions = {m: to_team_frame(d) for m, d in every_frame.items()}
 angle = joint_angle(positions, *hip_knee_ankle["right"])
 angle_all = joint_angle(all_positions["full"], *hip_knee_ankle["right"])
 wrist = point(positions, "r_wrist")
@@ -134,7 +138,7 @@ table.round(1)
 #
 # The recording shows that all five repetitions reached a similar, very deep position. The first one was probably the
 # shallowest, because both models and both legs agree on that, but they disagree on which one was deepest. The right knee
-# differs between repetitions by 2.3°, while switching the model changes it by 7.5–11.3°.
+# differs between repetitions by 2.3°, while switching the model changes it by 7.5–11.4°.
 # The first limitation is depth: the camera stands in front, so the knee moves towards it and the model has to guess the
 # distance, which is also why the shin appears 15% shorter at the bottom. The second is the sampling rate: 4 samples per
 # second are enough here only because of the pause. The first thing to fix is the camera position: film from the side,
