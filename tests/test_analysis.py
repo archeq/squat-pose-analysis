@@ -1,0 +1,52 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from squat_pose.analysis import compare_repetitions, find_repetitions, joint_angle, segment_length
+
+
+def positions(**points):
+    return pd.DataFrame([{"object": f"p1_{name}", "x": p[0], "y": p[1], "z": p[2], "time": t}
+                         for name, series in points.items() for t, p in series.items()])
+
+
+def test_right_angle_and_straight_leg():
+    pos = positions(r_hip={0: (0, 1, 1), 1: (0, 0, 2)}, r_knee={0: (0, 0, 1), 1: (0, 0, 1)},
+                    r_ankle={0: (0, 0, 0), 1: (0, 0, 0)})
+    assert joint_angle(pos, "r_hip", "r_knee", "r_ankle").tolist() == pytest.approx([90, 180])
+
+
+def test_angle_skips_moments_with_a_missing_point():
+    pos = positions(r_hip={0: (0, 1, 1)}, r_knee={0: (0, 0, 1), 1: (0, 0, 1)},
+                    r_ankle={0: (0, 0, 0), 1: (0, 0, 0)})
+    assert joint_angle(pos, "r_hip", "r_knee", "r_ankle").index.tolist() == [0]
+
+
+def test_segment_length():
+    pos = positions(r_knee={0: (0, 0, 0.5)}, r_ankle={0: (0.3, 0.4, 0.5)})
+    assert segment_length(pos, "r_knee", "r_ankle").loc[0] == pytest.approx(0.5)
+
+
+def squat_signal(step):
+    t = np.arange(0, 12, step)
+    return pd.Series(115 + 55 * np.cos(2 * np.pi * t / 4), index=t)
+
+
+def test_each_dip_below_the_threshold_is_one_repetition():
+    reps = find_repetitions(squat_signal(0.04), threshold=120)
+    assert len(reps) == 3
+    assert [round(s) for s, _ in reps] == [1, 5, 9]
+
+
+def test_short_glitches_are_not_repetitions():
+    angle = squat_signal(0.04)
+    angle.iloc[2] = 40
+    assert len(find_repetitions(angle, threshold=120)) == 3
+
+
+def test_comparison_uses_the_same_windows_for_both_rates():
+    full, sampled = squat_signal(0.04), squat_signal(0.25)
+    table = compare_repetitions(sampled, full, find_repetitions(full))
+    assert table["min_all_frames"].tolist() == pytest.approx([60, 60, 60], abs=0.2)
+    assert (table["min_sampled"] >= table["min_all_frames"] - 1e-9).all()
+    assert table.index.tolist() == [1, 2, 3]
