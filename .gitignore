@@ -1,0 +1,21 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+# Local-only files (never published)
+materials/
+submission/
+local/
+*.local.*
+
+# Footage and everything that shows it (third-party copyright)
+data/raw/
+output/
+*.mp4
+*.task
