@@ -1,10 +1,12 @@
-"""Build and execute the notebook from its percent-format source.
+"""Build and execute the notebooks from their percent-format sources.
 
 Usage:
-    uv run python scripts/build_notebook.py
+    uv run python scripts/build_notebook.py            # all notebooks
+    uv run python scripts/build_notebook.py loaded     # one of them
 """
 
 import re
+import sys
 from pathlib import Path
 
 import nbformat
@@ -51,5 +53,5 @@ def build(source, target, workdir):
 
 if __name__ == "__main__":
     folder = ROOT / "notebooks"
-    build((folder / "squat_analysis.py").read_text(encoding="utf-8"), folder / "squat_analysis.ipynb",
-          folder)
+    for name in sys.argv[1:] or sorted(path.stem for path in folder.glob("*.py")):
+        build((folder / f"{name}.py").read_text(encoding="utf-8"), folder / f"{name}.ipynb", folder)

@@ -53,8 +53,8 @@ def plot_coordinate_system(positions, time, text=None):
     return fig
 
 
-def plot_technique(angle, angle_all, repetitions, jumps, wrist, text=None):
-    """Knee angle over time with repetitions and jumps, and the wrist track."""
+def plot_technique(angle, angle_all, repetitions, jumps, track, text=None):
+    """Knee angle over time with repetitions and jumps, and the track (x, z) of one landmark."""
     text = TEXT | (text or {})
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4.8), width_ratios=[3.4, 1])
     ax1.plot(angle_all.index, angle_all, color=BLUE, linewidth=2, label=text["every_frame"])
@@ -71,7 +71,7 @@ def plot_technique(angle, angle_all, repetitions, jumps, wrist, text=None):
     ax1.set_ylim(25, 190)
     ax1.legend(loc="upper right", ncols=2, frameon=False, labelcolor=INK)
     _axes(ax1, text["time"], text["angle"], text["angle_title"])
-    ax2.plot(wrist.x, wrist.z, color=BLUE, linewidth=1.5, marker="o", markersize=3)
+    ax2.plot(track.x, track.z, color=BLUE, linewidth=1.5, marker="o", markersize=3)
     ax2.set_aspect("equal", adjustable="datalim")
     _axes(ax2, text["x"], text["z"], text["track"])
     fig.tight_layout()

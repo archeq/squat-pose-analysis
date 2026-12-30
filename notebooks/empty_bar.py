@@ -3,9 +3,10 @@
 #
 # We locate 33 body landmarks in a squat recording with MediaPipe Pose Landmarker, express them in metres
 # four times per second, and check whether the knee angle is good enough to compare repetitions.
+# A set with plates on the bar is analysed in [loaded.ipynb](loaded.ipynb).
 #
 # The recording shows a recognisable person and is not published, so this notebook starts from the
-# stored landmarks in `results/`. They were produced by `scripts/run_pipeline.py`.
+# stored landmarks in `results/empty_bar/`. They were produced by `scripts/run_pipeline.py`.
 # %%
 import json
 import sys
@@ -18,10 +19,10 @@ ROOT = Path("..")
 sys.path.insert(0, str(ROOT / "src"))
 from squat_pose import plots
 from squat_pose.analysis import (compare_repetitions, find_repetitions, image_angle, joint_angle,
-                                 largest_jumps, point, sampling_loss, segment_length)
+                                 largest_jumps, point, sampling_loss, segment_length, squat_depth)
 from squat_pose.coordinates import check_sampling, to_team_frame
 
-RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
+RESULTS, FIGURES = ROOT / "results" / "empty_bar", ROOT / "figures" / "empty_bar"
 summary = json.loads((RESULTS / "run_summary.json").read_text())
 detections = pd.read_csv(RESULTS / "detections.csv")
 every_frame = {m: pd.read_csv(RESULTS / f"detections_all_{m}.csv.gz") for m in ("full", "heavy")}
@@ -152,16 +153,25 @@ for source in ("positions", "image"):
     print(f"{source}, full minus heavy:", (table[source].full - table[source].heavy).round(1).tolist())
 table.round(1)
 # %% [markdown]
+# **Depth without the knee angle.** The dark shorts stand out against the bright background. In every frame we take the lowest
+# row of the shorts (`src/squat_pose/silhouette.py`) and convert it to centimetres above the right ankle, using the shin as the
+# scale.
+# %%
+edge = pd.read_csv(RESULTS / "shorts_edge.csv", index_col="time").edge_px
+squat_depth(edge, every_frame["heavy"], all_positions["heavy"], find_repetitions(angle_all)).round(1)
+# %% [markdown]
+# The shorts went lowest in repetition 2, by about 2 cm, and the other three differ by 1.0 cm. The angle in the image from
+# `heavy` gives the same order, but with four repetitions this can be a coincidence.
+#
 # ## Answer for the coach
 #
-# The range of the knee angle can be compared only roughly. All four repetitions reached a similar, very deep position,
-# but the recording does not show which one was deepest. In 3D the repetitions differ by 1.0° (`heavy`), while switching the
-# model changes the angle by 7.4–13.0°. Measured in the image, the models agree to within 2.4°, so the depth estimated by
-# the model is the first limitation. Even then the repetitions differ by only 2.1–4.8°, and starting the same clip half a
-# second earlier moved repetition 1 by 1.8° in `heavy` and 4.8° in `full`. The second limitation is the sampling rate:
-# 4 samples per second can miss up to 9.0° in a fast repetition, but only 2.2° with a pause. The first thing to fix is the
-# measurement: take the angle from the image, in every frame. For the next recording, pause at the bottom of every
-# repetition and put the camera at hip height.
+# The range of the knee angle can be compared only roughly: all four repetitions reached a similar, very deep position, but the
+# angle does not show which one was deepest. The first limitation is the depth estimated by the model: in 3D the repetitions differ
+# by 1.0° (`heavy`), while switching the model changes the angle by 7.4–13.0°. In the image the models agree to within 2.4°, but the
+# repetitions also differ by only 2.1–4.8°, and starting the same clip half a second earlier moved repetition 1 by 1.8° in `heavy`
+# and 4.8° in `full`. The second limitation is the sampling rate: 4 samples per second can miss up to 9.0° in a fast repetition, but
+# only 2.2° with a pause. The first thing to fix is the measurement: take the angle from the image, in every frame, and for the
+# next recording pause at the bottom of every repetition and put the camera at hip height.
 #
 # ## What this recording does not show
 #
@@ -169,5 +179,5 @@ table.round(1)
 # the landmarks came at the cost of conditions unlike real training. In our experience the technique settles only under
 # load, and balance is harder to keep with an empty bar. The heavier the bar, the closer to it lies the common centre of mass
 # of the athlete and the bar, so the body has to take a different position. The measured angles therefore describe an
-# unloaded squat only and should not be carried over to heavy sets. The next step would be a loaded set, ideally with plates of
-# a smaller diameter, to check whether the hip, knee and ankle are still detected well.
+# unloaded squat only and should not be carried over to heavy sets. The next step was a loaded set, to check whether the hip,
+# knee and ankle are still detected well: see [loaded.ipynb](loaded.ipynb).
