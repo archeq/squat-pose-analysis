@@ -162,3 +162,12 @@ table.round(1)
 # 4 samples per second can miss up to 9.0° in a fast repetition, but only 2.2° with a pause. The first thing to fix is the
 # measurement: take the angle from the image, in every frame. For the next recording, pause at the bottom of every
 # repetition and put the camera at hip height.
+#
+# ## What this recording does not show
+#
+# We filmed an empty bar, because in a side view large plates cover the head, the shoulder and the arm. The better view of
+# the landmarks came at the cost of conditions unlike real training. In our experience the technique settles only under
+# load, and balance is harder to keep with an empty bar. The heavier the bar, the closer to it lies the common centre of mass
+# of the athlete and the bar, so the body has to take a different position. The measured angles therefore describe an
+# unloaded squat only and should not be carried over to heavy sets. The next step would be a loaded set, ideally with plates of
+# a smaller diameter, to check whether the hip, knee and ankle are still detected well.

@@ -17,6 +17,8 @@ A university project for a *sports data analysis* course. The full analysis is i
   `full` model changes the angle by 7.4–13.0°, so 3D angles cannot rank the repetitions.
 * Measured directly in the image, the two models agree to within 2.4°. This is the better way to use a side view.
 * Four samples per second can miss up to 9.0° of the bend in a fast repetition, and up to 2.2° with a pause at the bottom.
+* The bar was empty, to keep plates out of the view. Balance is different under load, so the angles describe an unloaded
+  squat only.
 * The left side is hidden behind the body. The model guesses it, and the visibility threshold removes most of those points.
 
 ![Smallest knee angle by model, from 3D positions and from the image](figures/model_spread.png)
