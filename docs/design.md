@@ -8,14 +8,14 @@ and judge whether the knee angle can be trusted when comparing repetitions.
 
 | Topic | Choice | Why |
 |---|---|---|
-| Movement | back squat: 4 repetitions with an empty bar (the last two with a pause), 6 with plates | repetitions are easy to separate by knee angle; two loads show what the plates change |
-| Camera | static, to the right of the athlete, on the floor | the knee moves across the image instead of towards the camera |
+| Movement | back squat: 4 repetitions with an empty bar (the last two with a pause), 6 with 120 kg | repetitions are easy to separate by knee angle; two loads show what the plates change |
+| Camera | static, to the right of the athlete, on or near the floor | the knee moves across the image instead of towards the camera |
 | Angle | right hip – knee – ankle, from 3D positions and from the image | defines squat depth; the left leg is hidden behind the right one |
 | Model | `heavy` | limb lengths vary less than in `full`, which puts the right knee in the middle of the thigh in some frames |
 | Tracked point | empty bar: right wrist; loaded: right hip relative to the right ankle | the hand stays on the bar, so its height approximates bar height; the plate hides the hand, but not the hip |
 | Depth check | lowest edge of the dark shorts in the image | does not use the knee angle, so it shows how much of the angle spread is measurement error |
 | Sampling | 0.25 s, plus every frame for comparison | shows how much 4 samples per second miss |
-| Two recordings | separate results, figures and notebooks, one shared code base | each analysis stays complete, and both use the same method |
+| Two recordings | separate results and figures, one notebook | both go through the same steps, so they can be compared side by side |
 | Footage | our own, kept outside the repository | privacy of the recorded person |
 
 ## Coordinate system
