@@ -3,7 +3,7 @@
 The recording and the annotated videos stay in git-ignored folders.
 
 Usage:
-    uv run python scripts/run_pipeline.py --video source.mp4 --start 11 --end 49
+    uv run python scripts/run_pipeline.py --video source.mp4 --start 5 --end 19.7
 """
 
 import argparse
@@ -20,6 +20,7 @@ from squat_pose.pose import ensure_model, run_pose, video_info
 
 CLIP = ROOT / "data" / "raw" / "clip.mp4"
 MODELS = ("full", "heavy")
+CHOSEN = "heavy"  # source of the positions; see section 2 of the notebook
 
 
 def main():
@@ -45,7 +46,7 @@ def main():
         every.to_csv(results / f"detections_all_{model}.csv.gz", index=False,
                      compression={"method": "gzip", "mtime": 0})
         print(model, summary["test_15_s"][model])
-    sampled = pd.read_csv(ROOT / "output" / "full" / "detections.csv")
+    sampled = pd.read_csv(ROOT / "output" / CHOSEN / "detections.csv")
     sampled.to_csv(results / "detections.csv", index=False)
     (results / "run_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
