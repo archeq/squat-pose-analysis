@@ -8,4 +8,4 @@ largest model difference in the image [°],2.4,5.3
 "angle spread in 3D, heavy [°]",1.0,9.5
 largest model difference in 3D [°],13.0,23.8
 movement of the hip landmark against the shorts [px],10.0,44.0
-correct landmarks in 8 frames [%],83.3,77.1
+correct landmarks in 8 frames [%],82.3,75.0

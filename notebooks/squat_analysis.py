@@ -170,9 +170,10 @@ with pd.option_context("display.max_colwidth", None):
 # %% [markdown]
 # The left elbow and wrist are wrong in all 16 frames. The model draws the hidden arm in front of the body, although the hand holds
 # the bar. With an empty bar the elbow even shows behind the back in the standing frames. The visibility threshold rejects both
-# landmarks in every sample. With an empty bar these are the only errors.
+# landmarks in every sample. With an empty bar there is only one other error: in frame 3 the right elbow shifts onto the upper arm.
 #
-# The plate adds new ones: the right wrist is wrong in four frames, and in frame 2 also the right elbow and the left shoulder.
+# The plate adds more errors: the right wrist is wrong in four frames, the right shoulder in two (pulled onto the plate in frames 2
+# and 6), and in frame 2 also the right elbow and the left shoulder.
 # The hips, knees and ankles look correct in all 16 frames, but the hip joint lies under dark clothing, so its place can be judged
 # only roughly.
 #
