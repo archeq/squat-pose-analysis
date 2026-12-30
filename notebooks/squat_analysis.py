@@ -63,7 +63,7 @@ for n in NAMES:
 # %%
 pd.concat({NAMES[n]: pd.DataFrame(summary[n]["test_15_s"]).T for n in NAMES})
 # %% [markdown]
-# In a preliminary check of three frames in each recording we counted the correct ones among 12 main joints.
+# In three frames of each recording we counted the correct ones among 12 main joints.
 #
 # | | `full` | `heavy` | Difference |
 # |---|---:|---:|---|
@@ -160,7 +160,7 @@ table.round(1)
 #
 # ### Landmarks in the image
 #
-# Eight evenly spaced frames from each recording, 12 main joints in each. This is a preliminary assessment.
+# Eight evenly spaced frames from each recording, 12 main joints in each, checked by eye.
 # %%
 assessment = pd.concat({NAMES[n]: pd.read_csv(RESULTS[n] / "manual_assessment.csv") for n in NAMES}, names=["recording"])
 counts = assessment.groupby("recording", sort=False)[["correct", "wrong", "missing"]].sum()

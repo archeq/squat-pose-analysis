@@ -19,7 +19,7 @@ and six with 120 kg, is in [notebooks/squat_analysis.ipynb](notebooks/squat_anal
 | Largest difference between the models in the image | 2.4° | 5.3° |
 | Largest difference between the models in 3D | 13.0° | 23.8° |
 | Movement of the hip landmark against the shorts | 10 px | 44 px |
-| Correct landmarks in 8 frames (preliminary) | 83% | 77% |
+| Correct landmarks in 8 frames | 83% | 77% |
 
 * **With plates the knee angle cannot rank the repetitions.** The angles differ by 10.4°, but the edge of the shorts, measured
   without the knee angle, shows that the depth changed by only 1.9 cm. The hip landmark is the source of the error.
