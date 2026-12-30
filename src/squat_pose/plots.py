@@ -9,12 +9,13 @@ SKELETON = [
         ("shoulder", "elbow"), ("elbow", "wrist"), ("shoulder", "hip"), ("hip", "knee"),
         ("knee", "ankle"), ("ankle", "heel"), ("heel", "foot_index"), ("ankle", "foot_index"))]]
 TEXT = {
-    "time": "time [s]", "angle": "right knee angle [°]", "every_frame": "every frame (25 fps)",
+    "time": "time [s]", "angle": "right knee angle [°]", "every_frame": "every frame (30 fps)",
     "sampled": "4 samples per second", "bottom": "repetition {n}: {v:.0f}°", "jump": "jump {n}",
     "x": "x [m]", "y": "y [m] (away from the camera)", "z": "z [m]",
-    "track": "Right wrist track", "angle_title": "Right knee angle", "front": "Front view",
-    "side": "Side view", "origin": "origin", "repetition": "repetition",
-    "min_angle": "smallest knee angle [°]", "right": "Right knee", "left": "Left knee",
+    "track": "Right wrist track", "angle_title": "Right knee angle", "camera": "Camera view",
+    "across": "View along the x axis", "origin": "origin", "repetition": "repetition",
+    "min_angle": "smallest knee angle [°]", "positions": "From 3D positions",
+    "image": "From the image",
 }
 
 
@@ -30,11 +31,11 @@ def _axes(ax, xlabel, ylabel, title):
 
 
 def plot_coordinate_system(positions, time, text=None):
-    """Skeleton at one moment, seen from the front (x, z) and from the side (y, z)."""
+    """Skeleton at one moment, seen by the camera (x, z) and along the x axis (y, z)."""
     text = TEXT | (text or {})
     points = positions[positions.time == time].set_index("object")
     fig, axes = plt.subplots(1, 2, figsize=(9, 5), sharey=True)
-    for ax, axis, title in zip(axes, "xy", (text["front"], text["side"])):
+    for ax, axis, title in zip(axes, "xy", (text["camera"], text["across"])):
         for a, b in SKELETON:
             pair = points.reindex([f"p1_{a}", f"p1_{b}"])  # a missing landmark leaves a gap
             ax.plot(pair[axis], pair.z, color=MUTED, linewidth=2, marker="o", markersize=4)
@@ -63,8 +64,10 @@ def plot_technique(angle, angle_all, repetitions, jumps, wrist, text=None):
                  text["bottom"].format(n=n, v=rep.min_all_frames), ha="center", va="top",
                  color=INK, fontsize=9)
     for n, t in enumerate(sorted(jumps.index), 1):
-        ax1.annotate(text["jump"].format(n=n), (t, angle[t]), (t + 0.5, angle[t] - 28), color=INK,
-                     fontsize=9, arrowprops={"arrowstyle": "->", "color": INK})
+        outside = -1 if jumps[t] < 0 else 1  # left of a descent, right of an ascent
+        ax1.annotate(text["jump"].format(n=n), (t, angle[t]), (38 * outside, 14), color=INK,
+                     fontsize=9, ha="center", textcoords="offset points",
+                     arrowprops={"arrowstyle": "->", "color": INK})
     ax1.set_ylim(25, 190)
     ax1.legend(loc="upper right", ncols=2, frameon=False, labelcolor=INK)
     _axes(ax1, text["time"], text["angle"], text["angle_title"])
@@ -76,17 +79,20 @@ def plot_technique(angle, angle_all, repetitions, jumps, wrist, text=None):
 
 
 def plot_model_spread(minima, text=None):
-    """Smallest angle per repetition; `minima` has columns side, model, repetition, angle."""
+    """Smallest angle per repetition; `minima` has columns source, model, repetition, angle.
+
+    `source` is "positions" (3D) or "image" (2D).
+    """
     text = TEXT | (text or {})
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=True)
-    for ax, side in zip(axes, ("right", "left")):
+    for ax, source in zip(axes, ("positions", "image")):
         for model, color, marker in (("full", BLUE, "o"), ("heavy", ORANGE, "s")):
-            rows = minima[(minima.side == side) & (minima.model == model)]
+            rows = minima[(minima.source == source) & (minima.model == model)]
             ax.plot(rows.repetition, rows.angle, color=color, marker=marker, linewidth=2,
                     markersize=8, label=model)
-        _axes(ax, text["repetition"], text["min_angle"] if side == "right" else "", text[side])
+        _axes(ax, text["repetition"], text["min_angle"] if source == "positions" else "", text[source])
         ax.set_xticks(range(1, int(minima.repetition.max()) + 1))
-        ax.set_ylim(25, 65)
+        ax.set_ylim(minima.angle.min() - 5, minima.angle.max() + 10)
     axes[0].legend(frameon=False, loc="upper left", ncols=2, labelcolor=INK)
     fig.tight_layout()
     return fig
