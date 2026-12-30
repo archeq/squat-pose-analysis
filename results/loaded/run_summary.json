@@ -1,0 +1,23 @@
+{
+  "clip": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "frames": 1048,
+    "duration_s": 34.93
+  },
+  "test_15_s": {
+    "full": {
+      "frames": 451,
+      "frames_with_person": 451,
+      "samples": 61,
+      "ms_per_frame": 20.8
+    },
+    "heavy": {
+      "frames": 451,
+      "frames_with_person": 451,
+      "samples": 61,
+      "ms_per_frame": 59.0
+    }
+  }
+}

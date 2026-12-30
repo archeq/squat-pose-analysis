@@ -1,0 +1,9 @@
+frame,time,correct,wrong,missing,notes
+1,0.00,10,2,0,standing before the first repetition; wrong: left elbow and wrist (hidden)
+2,4.97,7,5,0,"start of the ascent, repetition 1; wrong: both elbows and wrists, left shoulder (the plate hides the right arm)"
+3,9.97,10,2,0,standing; wrong: left elbow and wrist (hidden)
+4,14.93,10,2,0,standing; wrong: left elbow and wrist (hidden)
+5,19.93,10,2,0,standing; wrong: left elbow and wrist (hidden)
+6,24.90,9,3,0,"ascent of repetition 5; wrong: left elbow and wrist (hidden), right wrist (behind the plate)"
+7,29.90,9,3,0,"standing; wrong: left elbow and wrist (hidden), right wrist (behind the plate)"
+8,34.90,9,3,0,"standing after the last repetition; wrong: left elbow and wrist (hidden), right wrist (behind the plate)"
