@@ -78,6 +78,21 @@ def sampling_loss(angle_all, repetitions, step=0.25):
     return pd.concat(losses, axis=1).max(axis=1)
 
 
+def squat_depth(edge, detections, positions, repetitions):
+    """Lowest shorts edge in each repetition: image row, and height above the right ankle in cm.
+
+    The scale comes from the right shin: its length in metres and, while standing, in pixels.
+    """
+    knee, ankle = image_point(detections, "r_knee"), image_point(detections, "r_ankle")
+    standing = image_angle(detections, "r_hip", "r_knee", "r_ankle") > 160
+    shin_px = np.hypot(*(knee - ankle)[standing].to_numpy().T)
+    cm_per_px = 100 * segment_length(positions, "r_knee", "r_ankle").median() / np.median(shin_px)
+    rows = [{"edge_px": edge.loc[s:e].max(),
+             "above_ankle_cm": (ankle.v.loc[s:e].median() - edge.loc[s:e].max()) * cm_per_px}
+            for s, e in repetitions]
+    return pd.DataFrame(rows, index=pd.RangeIndex(1, len(rows) + 1, name="repetition"))
+
+
 def largest_jumps(angle, count=2):
     """Moments with the largest change since the previous sample."""
     change = angle.diff().dropna()

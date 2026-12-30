@@ -9,6 +9,7 @@ from squat_pose.analysis import (
     joint_angle,
     sampling_loss,
     segment_length,
+    squat_depth,
 )
 
 
@@ -107,3 +108,16 @@ def test_sampling_loss_is_zero_when_the_bottom_is_held():
     t = np.arange(0, 4, 0.05)
     angle = pd.Series(np.where(np.abs(t - 2) < 0.5, 40, 160), index=t)
     assert sampling_loss(angle, find_repetitions(angle), step=0.25).tolist() == [0]
+
+
+def test_squat_depth_is_measured_from_the_ankle_in_centimetres():
+    # shin: 200 px = 0.4 m, so one pixel is 0.2 cm; ankle in row 500
+    times = [0.0, 1.0, 2.0, 3.0]
+    det = pixels(r_hip={0.0: (300, 100), 1.0: (200, 400), 2.0: (300, 100), 3.0: (200, 400)},
+                 r_knee=dict.fromkeys(times, (300, 300)), r_ankle=dict.fromkeys(times, (300, 500)))
+    pos = positions(r_knee=dict.fromkeys(times, (0, 0, 0.5)), r_ankle=dict.fromkeys(times, (0, 0, 0.1)))
+    edge = pd.Series([200, 450, 200, 430], index=times)
+    depth = squat_depth(edge, det, pos, [(0.5, 1.5), (2.5, 3.0)])
+    assert depth.edge_px.tolist() == [450, 430]
+    assert depth.above_ankle_cm.tolist() == pytest.approx([10, 14])
+    assert depth.index.tolist() == [1, 2]
