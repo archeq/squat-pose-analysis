@@ -11,16 +11,15 @@ A university project for a *sports data analysis* course. The full analysis is i
 
 ## Results
 
-* All five repetitions are clearly visible. In each one the right knee bends to about 45–48° (`full` model).
-* The right knee differs between repetitions by 2.3°. Switching from the `full` to the `heavy` model changes it by
-  7.5–11.4°, so the model error is larger than the differences a coach would want to compare.
-* The right shin appears 15% shorter at the bottom than in standing. The camera stands in front of the athlete, so the
-  model has to guess how far the knee moves towards it.
-* Four samples per second miss the smallest right knee angle by at most 0.6°, thanks to the pause at the bottom.
+* The camera stands to the right of the athlete, so the knee moves across the image. The length of the
+  right shin stays consistent (standard deviation 0.011 m) and it does not get shorter at the bottom.
+* In 3D the right knee bends to 38–39° in all four repetitions (`heavy` model). They differ by 1.0°, but switching to the
+  `full` model changes the angle by 7.4–13.0°, so 3D angles cannot rank the repetitions.
+* Measured directly in the image, the two models agree to within 2.4°. This is the better way to use a side view.
+* Four samples per second can miss up to 9.0° of the bend in a fast repetition, and up to 2.2° with a pause at the bottom.
+* The left side is hidden behind the body. The model guesses it, and the visibility threshold removes most of those points.
 
-A camera placed to the side would be the first thing to improve.
-
-![Smallest knee angle by model and leg](figures/model_spread.png)
+![Smallest knee angle by model, from 3D positions and from the image](figures/model_spread.png)
 
 ## Layout
 
@@ -44,13 +43,14 @@ Needs [uv](https://docs.astral.sh/uv/) and `ffmpeg`.
 uv sync
 uv run pytest
 uv run python scripts/build_notebook.py                # rebuild the notebook from the stored landmarks
-uv run python scripts/run_pipeline.py --video my_squat.mp4 --start 11 --end 49   # analyse another recording
+uv run python scripts/run_pipeline.py --video my_squat.mp4 --start 5 --end 19.7   # analyse another recording
 ```
 
 The text in the notebook describes the recording below, so update it after analysing another one.
 
 ## Footage
 
-The analysed clip is 0:11–0:49 of [this YouTube video](https://www.youtube.com/watch?v=YI-CU9_GUd4), under the standard
-YouTube licence. The footage and the annotated video are not part of this repository.
+Our own phone recording: four back squats with an empty bar, filmed from the right side with the phone on the floor
+(14.7 s, 1080 × 1920 px, 30 fps). It shows a recognisable person, so neither the footage nor the annotated video is
+part of this repository.
 `src/squat_pose/pose.py` is based on starter code provided with the course assignment.

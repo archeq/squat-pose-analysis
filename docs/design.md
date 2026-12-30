@@ -8,11 +8,13 @@ and judge whether the knee angle can be trusted when comparing repetitions.
 
 | Topic | Choice | Why |
 |---|---|---|
-| Movement | barbell back squat with a pause, 5 repetitions | repetitions are easy to separate by knee angle |
-| Angle | hip – knee – ankle, both legs | defines squat depth; the second leg is a consistency check |
+| Movement | back squat with an empty bar, 4 repetitions, the last two with a pause | repetitions are easy to separate by knee angle |
+| Camera | static, to the right of the athlete, on the floor | the knee moves across the image instead of towards the camera |
+| Angle | right hip – knee – ankle, from 3D positions and from the image | defines squat depth; the left leg is hidden behind the right one |
+| Model | `heavy` | limb lengths vary less than in `full`, and a preliminary check of frames found no errors on the visible side |
 | Tracked point | right wrist | the hand stays on the bar, so its height approximates bar height |
 | Sampling | 0.25 s, plus every frame for comparison | shows how much 4 samples per second miss |
-| Footage | kept outside the repository | the licence does not allow publishing it |
+| Footage | our own, kept outside the repository | privacy of the recorded person |
 
 ## Coordinate system
 

@@ -14,7 +14,7 @@ submission/
 local/
 *.local.*
 
-# Footage and everything that shows it (third-party copyright)
+# Footage and everything that shows it (privacy of the recorded person)
 data/raw/
 output/
 *.mp4
