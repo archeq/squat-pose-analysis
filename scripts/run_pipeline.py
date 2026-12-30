@@ -21,7 +21,7 @@ from squat_pose.pose import ensure_model, run_pose, video_info
 from squat_pose.silhouette import track_lowest_edge
 
 MODELS = ("full", "heavy")
-CHOSEN = "heavy"  # source of the positions; see section 2 of the notebooks
+CHOSEN = "heavy"  # source of the positions; see section 2 of the notebook
 
 
 def measure_depth(clip, results):

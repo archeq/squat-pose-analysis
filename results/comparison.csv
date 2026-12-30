@@ -1,8 +1,11 @@
-measure,empty bar,loaded
+measure,empty bar,120 kg
 repetitions,4.0,6.0
 shortest time below 120° [s],0.9,1.7
 longest time below 120° [s],1.7,2.4
-mean height of the shorts above the ankle [cm],9.8,10.6
 "depth spread, from the shorts [cm]",3.2,1.9
 "angle spread in the image, heavy [°]",4.8,10.4
+largest model difference in the image [°],2.4,5.3
+"angle spread in 3D, heavy [°]",1.0,9.5
+largest model difference in 3D [°],13.0,23.8
 movement of the hip landmark against the shorts [px],10.0,44.0
+correct landmarks in 8 frames [%],83.3,77.1
