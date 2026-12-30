@@ -2,7 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from squat_pose.analysis import compare_repetitions, find_repetitions, joint_angle, segment_length
+from squat_pose.analysis import (
+    compare_repetitions,
+    find_repetitions,
+    image_angle,
+    joint_angle,
+    sampling_loss,
+    segment_length,
+)
 
 
 def positions(**points):
@@ -20,6 +27,23 @@ def test_angle_skips_moments_with_a_missing_point():
     pos = positions(r_hip={0: (0, 1, 1)}, r_knee={0: (0, 0, 1), 1: (0, 0, 1)},
                     r_ankle={0: (0, 0, 0), 1: (0, 0, 0)})
     assert joint_angle(pos, "r_hip", "r_knee", "r_ankle").index.tolist() == [0]
+
+
+def pixels(**points):
+    return pd.DataFrame([{"person": 1, "point": name, "u": u, "v": v, "time": t}
+                         for name, series in points.items() for t, (u, v) in series.items()])
+
+
+def test_image_angle_uses_pixel_positions():
+    det = pixels(r_hip={0: (100, 300), 1: (300, 100)}, r_knee={0: (300, 300), 1: (300, 300)},
+                 r_ankle={0: (300, 500), 1: (300, 500)})
+    assert image_angle(det, "r_hip", "r_knee", "r_ankle").tolist() == pytest.approx([90, 180])
+
+
+def test_image_angle_skips_moments_with_a_missing_point():
+    det = pixels(r_hip={0: (100, 300)}, r_knee={0: (300, 300), 1: (300, 300)},
+                 r_ankle={0: (300, 500), 1: (300, 500)})
+    assert image_angle(det, "r_hip", "r_knee", "r_ankle").index.tolist() == [0]
 
 
 def test_segment_length():
@@ -68,3 +92,18 @@ def test_repetition_without_landmarks_has_no_minimum():
 def test_detection_gap_does_not_merge_repetitions():
     angle = squat_signal(0.04)
     assert len(find_repetitions(angle.drop(angle.loc[2.5:4.5].index))) == 3
+
+
+def test_sampling_loss_covers_the_worst_start_of_the_sampling_grid():
+    t = np.arange(0, 4, 0.05)
+    angle = pd.Series(np.where(np.abs(t - 2) < 0.7, 40 + 100 * np.abs(t - 2), 160), index=t)
+    windows = find_repetitions(angle)
+    on_grid = compare_repetitions(angle.iloc[::5], angle, windows).difference.tolist()
+    assert on_grid == pytest.approx([0])  # 2.0 s happens to be a sample
+    assert sampling_loss(angle, windows, step=0.25).tolist() == pytest.approx([10])  # 0.1 s away
+
+
+def test_sampling_loss_is_zero_when_the_bottom_is_held():
+    t = np.arange(0, 4, 0.05)
+    angle = pd.Series(np.where(np.abs(t - 2) < 0.5, 40, 160), index=t)
+    assert sampling_loss(angle, find_repetitions(angle), step=0.25).tolist() == [0]

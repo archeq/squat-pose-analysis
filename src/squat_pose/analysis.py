@@ -9,14 +9,28 @@ def point(positions, name, person=1):
     return rows.set_index("time")[["x", "y", "z"]]
 
 
-def joint_angle(positions, a, vertex, c, person=1):
-    """Angle in degrees at `vertex` for every moment in which all three points are present."""
-    pa, pv, pc = (point(positions, name, person) for name in (a, vertex, c))
+def image_point(detections, name, person=1):
+    rows = detections[(detections.point == name) & (detections.person == person)]
+    return rows.set_index("time")[["u", "v"]]
+
+
+def _angle(pa, pv, pc, name):
+    """Angle in degrees at `pv` for every moment in which all three points are present."""
     times = pa.index.intersection(pv.index).intersection(pc.index)
     v1 = (pa.loc[times] - pv.loc[times]).to_numpy()
     v2 = (pc.loc[times] - pv.loc[times]).to_numpy()
     cos = (v1 * v2).sum(axis=1) / (np.linalg.norm(v1, axis=1) * np.linalg.norm(v2, axis=1))
-    return pd.Series(np.degrees(np.arccos(np.clip(cos, -1, 1))), index=times, name=vertex)
+    return pd.Series(np.degrees(np.arccos(np.clip(cos, -1, 1))), index=times, name=name)
+
+
+def joint_angle(positions, a, vertex, c, person=1):
+    """Angle at `vertex` in metres, so it includes the depth estimated by the model."""
+    return _angle(*(point(positions, name, person) for name in (a, vertex, c)), vertex)
+
+
+def image_angle(detections, a, vertex, c, person=1):
+    """Angle at `vertex` in the image plane, without depth. Meant for a camera placed to the side."""
+    return _angle(*(image_point(detections, name, person) for name in (a, vertex, c)), vertex)
 
 
 def segment_length(positions, a, b, person=1):
@@ -52,6 +66,16 @@ def compare_repetitions(sampled, all_frames, repetitions):
         rows.append({"start": start, "end": end, "min_sampled": s.min(), "min_all_frames": f.min(),
                      "difference": s.min() - f.min(), "time_of_min": np.nan if f.empty else f.idxmin()})
     return pd.DataFrame(rows, columns=columns, index=pd.RangeIndex(1, len(rows) + 1, name="repetition"))
+
+
+def sampling_loss(angle_all, repetitions, step=0.25):
+    """Largest error of the smallest angle in each repetition over all starts of the sampling grid."""
+    times = angle_all.index.to_numpy(dtype=float)
+    losses = []
+    for start in times[times < times[0] + step - 1e-9]:
+        nearest = angle_all.index.get_indexer(np.arange(start, times[-1], step), method="nearest")
+        losses.append(compare_repetitions(angle_all.iloc[nearest], angle_all, repetitions).difference)
+    return pd.concat(losses, axis=1).max(axis=1)
 
 
 def largest_jumps(angle, count=2):
