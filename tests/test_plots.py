@@ -38,3 +38,24 @@ def test_jump_and_repetition_labels_do_not_overlap(jump_time):
     fig.canvas.draw()
     repetition, jump = (label.get_window_extent() for label in fig.axes[0].texts)
     assert not repetition.overlaps(jump)
+    assert "°)" in fig.axes[0].texts[1].get_text()
+
+
+def test_coordinate_system_colors_left_and_right_sides():
+    points = ["nose"] + [f"{s}_{p}" for s in "lr" for p in (
+        "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "foot_index")]
+    positions = pd.DataFrame({"object": [f"p1_{p}" for p in points],
+                              "x": 0.0, "y": 0.0, "z": 1.0, "time": 0.0})
+    fig = plot_coordinate_system(positions, 0.0)
+    colors = {line.get_color() for line in fig.axes[0].lines}
+    assert "#257de0" in colors and "#f47230" in colors
+
+
+def test_model_spread_shades_gap_between_models():
+    minima = pd.DataFrame([{"source": s, "model": m, "repetition": n, "angle": a}
+                           for s in ("positions", "image")
+                           for n, (f, h) in ((1, (60, 42)), (2, (58, 44)))
+                           for m, a in (("full", f), ("heavy", h))])
+    fig = plot_model_spread(minima)
+    assert all(len(ax.collections) == 1 for ax in fig.axes)
+    assert all(len(ax.texts) == 4 for ax in fig.axes)
