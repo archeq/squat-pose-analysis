@@ -1,23 +1,23 @@
 {
   "clip": {
-    "width": 1920,
-    "height": 1080,
-    "fps": 25.0,
-    "frames": 950,
-    "duration_s": 38.0
+    "width": 1080,
+    "height": 1920,
+    "fps": 29.916666666666668,
+    "frames": 441,
+    "duration_s": 14.74
   },
   "test_15_s": {
     "full": {
-      "frames": 376,
-      "frames_with_person": 376,
-      "samples": 61,
-      "ms_per_frame": 15.5
+      "frames": 441,
+      "frames_with_person": 441,
+      "samples": 59,
+      "ms_per_frame": 21.3
     },
     "heavy": {
-      "frames": 376,
-      "frames_with_person": 376,
-      "samples": 61,
-      "ms_per_frame": 49.7
+      "frames": 441,
+      "frames_with_person": 441,
+      "samples": 59,
+      "ms_per_frame": 58.5
     }
   }
 }
